@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:sqlite:device_controller_test.db
+    driver-class-name: org.sqlite.JDBC
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+
+app:
+  jwt:
+    secret: dGVzdC1zZWNyZXQta2V5LWZvci11bml0LXRlc3RzLTIwMjQ=
+    expiration: 3600000

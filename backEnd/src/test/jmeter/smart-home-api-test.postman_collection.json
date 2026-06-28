@@ -1,0 +1,482 @@
+{
+  "info": {
+    "name": "智能家居设备控制 - API 接口测试",
+    "description": "基于 Spring Boot 3 + SQLite 的智能家居设备控制项目接口自动化测试合集。\n\n测试账号: zhangsan/123456, lisi/password\n\n包含：登录、设备列表、按房间/类型筛选、添加设备、开关设备、更新设备、删除设备等接口的正向与异常用例。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. 用户登录",
+      "item": [
+        {
+          "name": "TC-LOGIN-001 正确凭证登录",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"响应包含 token 和 message\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.token).to.not.be.empty;",
+                  "    pm.expect(jsonData.message).to.eql(\"登录成功\");",
+                  "});",
+                  "",
+                  "var token = pm.response.json().token;",
+                  "pm.collectionVariables.set(\"token\", token);",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"zhangsan\",\"password\":\"123456\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "login"]
+            }
+          }
+        },
+        {
+          "name": "TC-LOGIN-002 错误密码",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"响应包含 error\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.error).to.eql(\"用户名或密码错误\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"zhangsan\",\"password\":\"wrong\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "login"]
+            }
+          }
+        },
+        {
+          "name": "TC-LOGIN-003 不存在用户",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"nobody\",\"password\":\"any\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "login"]
+            }
+          }
+        },
+        {
+          "name": "TC-LOGIN-004 lisi 用户登录",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"lisi\",\"password\":\"password\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. 设备列表",
+      "item": [
+        {
+          "name": "TC-DEVICE-001 获取所有设备",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"响应为数组且非空\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"设备对象包含必要字段\", function () {",
+                  "    var device = pm.response.json()[0];",
+                  "    pm.expect(device).to.have.property('id');",
+                  "    pm.expect(device).to.have.property('name');",
+                  "    pm.expect(device).to.have.property('type');",
+                  "    pm.expect(device).to.have.property('room');",
+                  "    pm.expect(device).to.have.property('status');",
+                  "    pm.expect(device).to.have.property('userId');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/device/list",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "device", "list"]
+            }
+          }
+        },
+        {
+          "name": "TC-DEVICE-002 无 token 获取设备列表（异常）",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/device/list",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "device", "list"]
+            }
+          }
+        },
+        {
+          "name": "TC-DEVICE-003 按房间筛选 - 客厅",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"所有设备房间均为客厅\", function () {",
+                  "    var devices = pm.response.json();",
+                  "    devices.forEach(function(d) {",
+                  "        pm.expect(d.room).to.eql(\"客厅\");",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/device/room/客厅",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "device", "room", "客厅"]
+            }
+          }
+        },
+        {
+          "name": "TC-DEVICE-004 按类型筛选 - LIGHT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"所有设备类型均为 LIGHT\", function () {",
+                  "    var devices = pm.response.json();",
+                  "    devices.forEach(function(d) {",
+                  "        pm.expect(d.type).to.eql(\"LIGHT\");",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/device/type/LIGHT",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "device", "type", "LIGHT"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. 设备操作",
+      "item": [
+        {
+          "name": "TC-OP-001 添加新设备",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"返回设备信息且状态为关闭\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.eql(\"设备添加成功\");",
+                  "    pm.expect(jsonData.device.name).to.eql(\"自动测试灯\");",
+                  "    pm.expect(jsonData.device.status).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"自动测试灯\",\"type\":\"LIGHT\",\"room\":\"测试房间\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/device/add",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "device", "add"]
+            }
+          }
+        },
+        {
+          "name": "TC-OP-002 开关设备",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"返回开关结果\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('message');",
+                  "    pm.expect(jsonData).to.have.property('device');",
+                  "    pm.expect(jsonData.device).to.have.property('status');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/device/toggle/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "device", "toggle", "1"]
+            }
+          }
+        },
+        {
+          "name": "TC-OP-003 更新设备信息",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"更新成功反映在响应中\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.eql(\"设备更新成功\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"客厅顶灯(已更新)\",\"type\":\"LIGHT\",\"room\":\"客厅\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/device/update/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "device", "update", "1"]
+            }
+          }
+        },
+        {
+          "name": "TC-OP-004 切换不存在的设备（异常）",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"返回错误信息\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.error).to.eql(\"设备不存在\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/device/toggle/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "device", "toggle", "99999"]
+            }
+          }
+        },
+        {
+          "name": "TC-OP-005 删除设备",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"状态码为 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"返回删除成功消息\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.eql(\"设备删除成功\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/device/delete/{{lastAddedDeviceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "device", "delete", "{{lastAddedDeviceId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

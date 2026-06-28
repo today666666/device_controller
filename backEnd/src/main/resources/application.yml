@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:sqlite:device_controller.db
+    driver-class-name: org.sqlite.JDBC
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+  sql:
+    init:
+      mode: embedded
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+
+app:
+  jwt:
+    secret: ZGV2aWNlLWNvbnRyb2xsZXItand0LXNlY3JldC1rZXktMjAyNA==
+    expiration: 86400000
